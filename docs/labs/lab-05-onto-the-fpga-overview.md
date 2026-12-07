@@ -28,8 +28,8 @@ this lab or in DD103 depends on it.
   ```bash
   . /foss/designs/common/.designinit
   mod dd102
-  yosys -V                    # expect: Yosys 0.68
-  nextpnr-ice40 --version     # expect: ... (Version nextpnr-0.11.1-9-gb17408e2)
+  yosys -V                    # expect: Yosys 0.71
+  nextpnr-ice40 --version     # expect: ... (Version nextpnr-0.11.1-121-g15b77f5f)
   ```
 
 Time: about 2 hours. The Going further steps at the end are optional and aren't counted in that
@@ -107,7 +107,7 @@ First comes Yosys, running `synth_ice40` instead of `synth`. You should see:
 
 ```
 yosys -p "read_verilog -sv src/ripple4.sv src/full_adder.sv; synth_ice40 -top ripple4 -json results/r4.json" > results/ys.log 2>&1
-    yosys wrote 928 lines to results/ys.log. The answer is one of them:
+    yosys wrote 931 lines to results/ys.log. The answer is one of them:
         9   SB_LUT4
         9   SB_LUT4
 ```
@@ -151,13 +151,13 @@ netlist for its cells and lists all eleven:
 --- yosys said 9 SB_LUT4 and nextpnr says 11 cells. Here are all eleven. ---
     cin_SB_LUT4_I1_LC
     cin_SB_LUT4_I1_O_SB_LUT4_O_LC
-    cout_SB_LUT4_O_I3_SB_LUT4_O_1_LC
-    cout_SB_LUT4_O_I3_SB_LUT4_O_LC
     cout_SB_LUT4_O_LC
-    slice[0].fa.sum_SB_LUT4_O_LC
-    slice[1].fa.sum_SB_LUT4_O_LC
-    slice[2].fa.sum_SB_LUT4_O_LC
-    slice[3].fa.sum_SB_LUT4_O_LC
+    sum_SB_LUT4_O_1_LC
+    sum_SB_LUT4_O_2_LC
+    sum_SB_LUT4_O_3_I3_SB_LUT4_O_1_LC
+    sum_SB_LUT4_O_3_I3_SB_LUT4_O_LC
+    sum_SB_LUT4_O_3_LC
+    sum_SB_LUT4_O_LC
     $PACKER_GND      <- nobody wrote this one
     $PACKER_VCC      <- nobody wrote this one
 
@@ -174,29 +174,29 @@ PASS  lcs       11 logic cells placed: 9 from your RTL + 2 the packer added
 
    </details>
 
-Look at four of the other names too. `slice[0]` to `slice[3]` come from the label after
-`begin :` in the loop you ran in Lab 04, and that label is still attached to the logic three
-tools later.
+Look at the other names too. Each one is built from a port name, `sum`, `cout` or `cin`, and the
+label after `begin :` in the loop you ran in Lab 04 isn't in any of them: `slice` survives only on a
+few nets in `results/post.json`.
 
 `make fpga` also prints where the time goes on the longest path:
 
 ```
-Info: 2.98 ns logic, 23.24 ns routing
+Info: 2.98 ns logic, 21.58 ns routing
 ```
 
 In `results/pnr.log` the critical path report above that line runs from the input pin `cin`
-through `cin_SB_LUT4_I1_LC`, `cout_SB_LUT4_O_I3_SB_LUT4_O_1_LC` and `cout_SB_LUT4_O_LC` to the
-output pin `cout`, 26.22 ns in total. That path is your carry, walking from the bottom input to
+through `cin_SB_LUT4_I1_LC`, `sum_SB_LUT4_O_3_I3_SB_LUT4_O_LC` and `cout_SB_LUT4_O_LC` to the
+output pin `cout`, 24.56 ns in total. That path is your carry, walking from the bottom input to
 the top output. [Carry delay](../guide/the-carry-has-to-travel.md) said it would take time, and
-26.22 ns is how long it takes on a real part.
+24.56 ns is how long it takes on a real part.
 
 Finally `icepack`, the shortest step in the course:
 
 ```
 icepack results/r4.asc results/r4.bin
-  results/r4.asc 708412 bytes
+  results/r4.asc 708047 bytes
   results/r4.bin 104090 bytes
-  results/r4.json 336739 bytes
+  results/r4.json 391720 bytes
 ```
 
 You now have a bitstream, `results/r4.bin`, of 104,090 bytes. If you loaded it into an iCE40
@@ -232,14 +232,14 @@ pins once its width is fixed.
 You should see:
 
 ```
-   4 bits ->  9 SB_LUT4   ICESTORM_LC: 11/ 5280  SB_IO: 14/ 39      2.98 ns logic, 23.24 ns routing
-   8 bits -> 18 SB_LUT4   ICESTORM_LC: 20/ 5280  SB_IO: 26/ 39      5.24 ns logic, 30.26 ns routing
-  12 bits -> 28 SB_LUT4   ICESTORM_LC: 30/ 5280  SB_IO: 38/ 39      8.20 ns logic, 30.80 ns routing
+   4 bits ->  9 SB_LUT4   ICESTORM_LC: 11/ 5280  SB_IO: 14/ 39      2.98 ns logic, 23.39 ns routing
+   8 bits -> 18 SB_LUT4   ICESTORM_LC: 20/ 5280  SB_IO: 26/ 39      5.24 ns logic, 27.81 ns routing
+  12 bits -> 28 SB_LUT4   ICESTORM_LC: 30/ 5280  SB_IO: 38/ 39      8.20 ns logic, 35.60 ns routing
 
 --- and the longest path, end to end, from nextpnr's own report ---
-   4 bits   total 26.22 ns
-   8 bits   total 35.50 ns
-  12 bits   total 38.99 ns
+   4 bits   total 26.37 ns
+   8 bits   total 33.05 ns
+  12 bits   total 43.79 ns
 ```
 
 2. Check the guide's arithmetic against your numbers. How much does the logic column grow per
@@ -250,8 +250,9 @@ You should see:
    <summary>Answer</summary>
 
    The logic column grows by $8.20 - 5.24 = 2.96$ ns over four bits, which is 0.74 ns per bit, or
-   one full adder's worth of delay for each extra adder. The routing column barely moves from 8 to
-   12 bits, and even at four bits, routing is 23.24 ns of the 26.22 ns total.
+   one full adder's worth of delay for each extra adder. The routing column follows no such rule:
+   it grows by 4.42 ns from 4 to 8 bits and by 7.79 ns from 8 to 12, because each width is a
+   different placement problem. Even at four bits, routing is 23.39 ns of the 26.37 ns total.
 
    </details>
 
@@ -314,17 +315,17 @@ Here is how many bytes actually differ:
 
 ```
 --- so how many of those 104090 bytes actually differ? ---
-  one_gate.bin vs r4.bin : 201 bytes differ
-  r4.bin       vs big.bin: 20453 bytes differ
+  one_gate.bin vs r4.bin : 205 bytes differ
+  r4.bin       vs big.bin: 20495 bytes differ
 ```
 
-So the whole difference between "one AND gate" and "a four-bit adder" is 201 bytes of a
+So the whole difference between "one AND gate" and "a four-bit adder" is 205 bytes of a
 104,090-byte file, about 0.2 % of it, and the rest is the two designs agreeing about the cells
 that neither of them uses. A bitstream's size tells you which chip it's for, never which design
 is in it, so if you want to know how big a design is, read the utilisation report.
 
 `big.sv` has a clock, so nextpnr checks its timing and reports a maximum clock frequency of
-202.92 MHz. (nextpnr prints a pre-routing estimate of 180.67 MHz first; the second figure, after
+182.78 MHz. (nextpnr prints a pre-routing estimate of 180.67 MHz first; the second figure, after
 routing, is the one this lab quotes.)
 
 ## Part 5: Running out of chip
@@ -380,21 +381,21 @@ FPGA design can run out of chip, though, and what runs out is rarely what you ex
 
    ```
    nextpnr exit status 125
-   Info: 	         ICESTORM_LC:     685/   5280    12%
+   Info: 	         ICESTORM_LC:     657/   5280    12%
    Info: 	               SB_IO:      64/     39   164%
-   ERROR: Unable to find a placement location for cell 'p[29]$sb_io'
+   ERROR: Unable to find a placement location for cell 'p[30]$sb_io'
    1 warning, 1 error
        The error names ONE pin. The line above it names the real problem.
    ```
 
-The logic fits easily, in 685 of 5,280 cells, or 12 %. The pins don't: two 16-bit inputs and a
+The logic fits easily, in 657 of 5,280 cells, or 12 %. The pins don't: two 16-bit inputs and a
 32-bit output are 64 signals, and the package has 39 usable I/O, so the design asks for `164%` of
 them. It's the lesson the 16-bit adder taught in step 2, and the one
 [Carry delay](../guide/the-carry-has-to-travel.md#sixteen-bits-the-pin-limit) draws from it: on a
 small FPGA the pins run out long before the logic does, so real designs send numbers in over a few
 wires and reassemble them inside instead of giving every bit its own pin.
 
-It's worth looking at how the tool tells you this. The `ERROR` line names one pin, `p[29]`, but
+It's worth looking at how the tool tells you this. The `ERROR` line names one pin, `p[30]`, but
 there's nothing special about that pin and it isn't where your problem is; the real message is
 the utilisation table just above it. So when a place-and-route tool fails, read upward from the
 error. Here `164%` is the bug, and the `ERROR:` line is only where the tool happened to give up.
@@ -433,27 +434,27 @@ You should see:
 Info: Placed 14 cells based on constraints.
 Info: 	         ICESTORM_LC:      11/   5280     0%
 Info: 	               SB_IO:      14/     39    35%
-Info: 2.95 ns logic, 11.16 ns routing
-  bitstream: 104090 bytes   (319 bytes differ from the unpinned one)
+Info: 2.62 ns logic, 11.45 ns routing
+  bitstream: 104090 bytes   (289 bytes differ from the unpinned one)
 ```
 
 `make pins` writes `results/r4_pinned.bin` and its log, `results/pnr_pinned.log`, and leaves the
 unpinned `results/r4.bin` from Part 2 alone. In `results/pnr.log` from Part 2 the same
 line reads `Placed 0 cells based on constraints.` The logic is the same, so are the eleven cells
-and the 104,090 bytes, and only 319 of those bytes moved.
+and the 104,090 bytes, and only 289 of those bytes moved.
 
-3. In Part 2 the longest path was 2.98 ns of logic and 23.24 ns of routing; here it's 2.95 ns
-   and 11.16 ns, 14.11 ns in total. Nothing about your design changed, so where did the 12.1 ns
+3. In Part 2 the longest path was 2.98 ns of logic and 21.58 ns of routing; here it's 2.62 ns
+   and 11.45 ns, 14.07 ns in total. Nothing about your design changed, so where did the 10.5 ns
    go?
 
    <details>
    <summary>Answer</summary>
 
    You told the tool where the signals enter and leave the chip, the placer put the logic near
-   those pins, and the wires got 12.1 ns shorter.
+   those pins, and the wires got 10.1 ns shorter, which is nearly all of it.
 
-   On an FPGA most of your delay is in the wires: unpinned, 23.24 ns of routing against 2.98 ns
-   of logic is nearly eight to one. That ratio is why "how many gates deep is it?" predicts FPGA speed poorly, and why DD103 cares so much
+   On an FPGA most of your delay is in the wires: unpinned, 21.58 ns of routing against 2.98 ns
+   of logic is more than seven to one. That ratio is why "how many gates deep is it?" predicts FPGA speed poorly, and why DD103 cares so much
    about where things physically sit.
 
    </details>
@@ -525,15 +526,8 @@ Does the loop you rewrote in Lab 04 change anything on the FPGA?
    ```
 
    You should see the same `9   SB_LUT4`, `ICESTORM_LC:      11/   5280`,
-   `2.98 ns logic, 23.24 ns routing` and `results/r4.bin 104090 bytes` as in Part 2, and your
-   block label where `slice` was in the cell list. With the label `stage`:
-
-   ```
-       stage[0].fa.sum_SB_LUT4_O_LC
-       stage[1].fa.sum_SB_LUT4_O_LC
-       stage[2].fa.sum_SB_LUT4_O_LC
-       stage[3].fa.sum_SB_LUT4_O_LC
-   ```
+   `2.98 ns logic, 21.58 ns routing` and `results/r4.bin 104090 bytes` as in Part 2, and the same
+   eleven cell names, because none of them carried the label in the first place.
 
 4. Compare the two bitstreams:
 
@@ -543,15 +537,15 @@ Does the loop you rewrote in Lab 04 change anything on the FPGA?
 
    You should see `same`.
 
-5. Your file is different text from the shipped one, and the cell names changed. Why is the
-   bitstream identical?
+5. Your file is different text from the shipped one. Why is the bitstream identical?
 
    <details>
    <summary>Answer</summary>
 
    `i++` and a block label change how the code is spelled, not the logic it describes, and the
-   proof in Lab 04 already showed that the logic is the same. The names live in the placed
-   netlist (`results/post.json`, where the cell list comes from), not in the bitstream.
+   proof in Lab 04 already showed that the logic is the same. Names, including the few nets in
+   `results/post.json` that still carry your block label, live in the netlists, not in the
+   bitstream.
 
    </details>
 
@@ -568,13 +562,13 @@ finishes (well under a minute) with twelve verdicts, all `PASS`:
 PASS  luts      synth_ice40 mapped ripple4 to 9 SB_LUT4
 PASS  util      nextpnr placed 11/5280 logic cells and 14/39 pins
 PASS  lcs       11 logic cells placed: 9 from your RTL + 2 the packer added
-PASS  path      the critical path is 2.98 ns of logic and 23.24 ns of wire
+PASS  path      the critical path is 2.98 ns of logic and 21.58 ns of wire
 PASS  nofmax    no flip-flops, so --freq 50 had nothing to check
 PASS  bitstream r4.bin is 104090 bytes, reference says 104090
 PASS  one_gate  one_gate placed 3/5280 logic cells and 3/39 pins
-PASS  big       big placed 4001/5280 logic cells and closes timing at 202.92 MHz
+PASS  big       big placed 4001/5280 logic cells and closes timing at 182.78 MHz
 PASS  toobig    toobig needs 64 pins, the package has 39, and nextpnr says so
-PASS  pins      the .pcf placed all 14 pins; the path got 12.1 ns shorter end to end
+PASS  pins      the .pcf placed all 14 pins; the path got 10.5 ns shorter end to end
 PASS  asic      the same RTL on SKY130: 4 maj3_1 + 8 xnor2_1 = 110.1056 um^2
 PASS  sizes     4 designs, all 104090 bytes
 ```
@@ -600,13 +594,13 @@ have. The lab's reference numbers, and what each expected warning or `FAIL` mean
 
    </details>
 
-2. Your adder's longest path was 26.22 ns unpinned and 14.11 ns pinned. What does that say about
+2. Your adder's longest path was 24.56 ns unpinned and 14.07 ns pinned. What does that say about
    predicting FPGA speed from how many gates deep a design is?
 
    <details>
    <summary>Answer</summary>
 
-   Most of the delay is wire, not logic (Part 6): 23.24 ns of routing against 2.98 ns of logic
+   Most of the delay is wire, not logic (Part 6): 21.58 ns of routing against 2.98 ns of logic
    unpinned, and the logic barely changed when only the placement did. So gate depth predicts
    FPGA speed poorly.
 
@@ -648,14 +642,14 @@ out of the box on this device in this image, and it's worth a minute to see how 
    icetime -d up5k -P sg48 -C results/chipdb-5k.txt -t results/r4.asc | tail -12
    ```
 
-   Its report ends `Total path delay: 27.42 ns (36.46 MHz)`. The full tail is on
+   Its report ends `Total path delay: 24.89 ns (40.17 MHz)`. The full tail is on
    [Expected results](../reference/expected-results.md#lab-05-onto-the-fpga).
 
 Three things to take from it:
 
 - You never needed it, because nextpnr printed a critical path report in Part 2 as part of a run
   you were doing anyway.
-- The two tools disagree on the same path from `cin` to `cout`, with 26.22 ns and 27.42 ns. As
+- The two tools disagree on the same path from `cin` to `cout`, with 24.56 ns and 24.89 ns. As
   [Carry delay](../guide/the-carry-has-to-travel.md#common-misreadings) warned, neither is lying,
   because they use different delay models of the same silicon. So don't average them, and don't
   quote either to three decimal places as if it had been measured on a bench.

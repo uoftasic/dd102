@@ -158,7 +158,7 @@ errors/both_ways_at_once.sv:13: error: Cannot perform procedural assignment to v
 1 error(s) during elaboration.
 --- errors/both_ways_at_once.sv  (now Yosys)
     yosys exit 0
-Warning: multiple conflicting drivers for both_ways_at_once.\sum:
+Warning: multiple conflicting drivers for both_ways_at_once.$errors/both_ways_at_once.sv:13$xor$3_Y:
 ```
 
 Icarus refuses the file, and says which variable is the problem and why. Yosys exits 0, which
@@ -188,7 +188,7 @@ outputs are when `cin` is 1:
     iverilog exit 0 - not one word about it
 --- errors/forgot_a_branch.sv  (now Yosys)
     yosys exit 1
-ERROR: Latch inferred for signal `\forgot_a_branch.\sum' from always_comb process `\forgot_a_branch.$proc$errors/forgot_a_branch.sv:10$1'.
+ERROR: Latch inferred for signal `\forgot_a_branch.\sum' from always_comb process `\forgot_a_branch.$errors/forgot_a_branch.sv:10$proc$1'.
 ```
 
 Yosys has found a **latch**. You didn't ask for one, but the description has a hole in it, and
@@ -213,7 +213,7 @@ that mistake on one line, line 9, and produces this:
 errors/if_inside_assign.sv:9: syntax error
 errors/if_inside_assign.sv:9: error: Syntax error in continuous assignment
 errors/if_inside_assign.sv:9: syntax error
-errors/if_inside_assign.sv:9: error: Invalid module instantiation
+errors/if_inside_assign.sv:9: error: Invalid module item.
 errors/if_inside_assign.sv:9: error: generate else is missing matching if.
 ```
 

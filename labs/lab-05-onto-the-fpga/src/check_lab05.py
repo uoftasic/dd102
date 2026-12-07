@@ -36,8 +36,8 @@ TEXTS = {
         "nextpnr placed 11/5280 logic cells and 14/39 pins",
     ),
     "path": (
-        [r"2\.98 ns logic, 23\.24 ns routing"],
-        "the critical path is 2.98 ns of logic and 23.24 ns of wire",
+        [r"2\.98 ns logic, 21\.58 ns routing"],
+        "the critical path is 2.98 ns of logic and 21.58 ns of wire",
     ),
     "nofmax": (
         [r"No Fmax available; no interior timing paths found in design\."],
@@ -49,17 +49,17 @@ TEXTS = {
     ),
     "big": (
         [r"ICESTORM_LC:\s+4001/\s+5280", r"SB_IO:\s+3/\s+39",
-         r"Max frequency for clock 'clk\$SB_IO_IN_\$glb_clk': 202\.92 MHz \(PASS at 50\.00 MHz\)"],
-        "big placed 4001/5280 logic cells and closes timing at 202.92 MHz",
+         r"Max frequency for clock 'clk\$SB_IO_IN_\$glb_clk': 182\.78 MHz \(PASS at 50\.00 MHz\)"],
+        "big placed 4001/5280 logic cells and closes timing at 182.78 MHz",
     ),
     "toobig": (
         [r"SB_IO:\s+64/\s+39\s+164%",
-         r"ERROR: Unable to find a placement location for cell 'p\[29\]\$sb_io'"],
+         r"ERROR: Unable to find a placement location for cell 'p\[30\]\$sb_io'"],
         "toobig needs 64 pins, the package has 39, and nextpnr says so",
     ),
     "pins": (
-        [r"Placed 14 cells based on constraints\.", r"2\.95 ns logic, 11\.16 ns routing"],
-        "the .pcf placed all 14 pins; the path got 12.1 ns shorter end to end",
+        [r"Placed 14 cells based on constraints\.", r"2\.62 ns logic, 11\.45 ns routing"],
+        "the .pcf placed all 14 pins; the path got 10.5 ns shorter end to end",
     ),
     "asic": (
         [r"4\s+40\.038\s+sky130_fd_sc_hd__maj3_1",
@@ -70,7 +70,7 @@ TEXTS = {
 }
 
 DRIFT = """      Yours differs from the reference run. Either a file in this package
-      was edited, or you are not on hpretl/iic-osic-tools:2026.08.
+      was edited, or you are not on hpretl/iic-osic-tools:2026.11.
       Paste this line into Discord: https://discord.gg/hrJnP5UsGz"""
 
 

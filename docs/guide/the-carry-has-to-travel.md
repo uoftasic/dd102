@@ -58,24 +58,24 @@ at full strength, and redrawing takes time.
 
 ## Three widths on a real part
 
-An 8-bit ripple adder on an iCE40 UP5K has a longest path of 35.50 ns. A 12-bit one has half again
-as many adders, so most people expect half again as much delay, about 53 ns.
+An 8-bit ripple adder on an iCE40 UP5K has a longest path of 33.05 ns. A 12-bit one has half again
+as many adders, so most people expect half again as much delay, about 50 ns.
 
 Here are three widths of the same file, synthesized and placed with no constraints. `src/ripple.sv`
 is the parameterised adder from Lab 04, and a four-line wrapper such as `src/top8.sv` fixes its
 width. The wrapper is needed because nextpnr places pins, and it can only do that once the width
 is fixed. nextpnr ends each run with a report on the critical path, which splits the longest path
 into the time spent in logic and the time spent in routing. The Total column is nextpnr's own
-end-to-end figure rather than the sum of the other two, so at 12 bits it reads 38.99 ns, not the
-39.00 you'd get by adding the rounded columns:
+end-to-end figure rather than the sum of the other two, so at 12 bits it reads 43.79 ns, not the
+43.80 you'd get by adding the rounded columns:
 
 | Width | `SB_LUT4` | Logic cells | Pins | Logic | Routing | Total |
 |---|---|---|---|---|---|---|
-| 4 bits | 9 | 11 / 5280 | 14 / 39 | 2.98 ns | 23.24 ns | 26.22 ns |
-| 8 bits | 18 | 20 / 5280 | 26 / 39 | 5.24 ns | 30.26 ns | 35.50 ns |
-| 12 bits | 28 | 30 / 5280 | 38 / 39 | 8.20 ns | 30.80 ns | 38.99 ns |
+| 4 bits | 9 | 11 / 5280 | 14 / 39 | 2.98 ns | 23.39 ns | 26.37 ns |
+| 8 bits | 18 | 20 / 5280 | 26 / 39 | 5.24 ns | 27.81 ns | 33.05 ns |
+| 12 bits | 28 | 30 / 5280 | 38 / 39 | 8.20 ns | 35.60 ns | 43.79 ns |
 
-The 12-bit adder takes 38.99 ns, not 53, so the prediction made it much slower than it really is.
+The 12-bit adder takes 43.79 ns, not 50, so the prediction made it slower than it really is.
 Why the prediction was wrong matters more than the number itself, and the next section explains it.
 
 ## Logic delay and routing delay
@@ -85,13 +85,13 @@ $8.20 - 5.24 = 2.96$ ns, and $2.96 / 4 = 0.74$ ns per bit. That is one full adde
 for each extra adder, just as the carry chain above predicts, so this is the column the prediction
 got right.
 
-The Routing column (23.24, 30.26 and 30.80 ns) has nothing to do with the carry. It is the time
-signals spend travelling along metal between the lookup tables. It grew much less than in
-proportion from 8 to 12 bits, but that's because the placer had a different problem to solve,
-not because your adder got any better.
+The Routing column (23.39, 27.81 and 35.60 ns) has nothing to do with the carry. It is the time
+signals spend travelling along metal between the lookup tables. It grew by 4.42 ns from 4 to 8
+bits and by 7.79 ns from 8 to 12, with no steady rate per bit, because each width gives the placer
+a different problem to solve.
 
-The sizes are worth a look too. On this part, routing is 89 % of the 4-bit delay ($23.24/26.22$)
-and still 79 % at 12 bits, so the wires cost four to eight times as much time as the gates do.
+The sizes are worth a look too. On this part, routing is 89 % of the 4-bit delay ($23.39/26.37$)
+and still 81 % at 12 bits, so the wires cost four to eight times as much time as the gates do.
 
 That's why "How many gates deep is it?" is a poor predictor of speed on an FPGA. Count the gates
 to understand how the delay grows with width, and read the tool's report to learn how big it
@@ -138,7 +138,7 @@ The order of lines in your source and the time at which signals arrive are diffe
 both get called "order". The tool reads your file in any order and builds the same gates, and
 once they're built, the signals take as long as they take to get through them.
 
-"26.22 ns sounds slow." That's the figure for a 4-bit adder on a low-power FPGA, with every bit
+"26.37 ns sounds slow." That's the figure for a 4-bit adder on a low-power FPGA, with every bit
 brought out to a physical pin and placed with no timing constraint. It tells you nothing about
 how fast adders can be, only about this part, this package and a placer that was told nothing
 about what you wanted. Lab 05 shows how much of it is wire.

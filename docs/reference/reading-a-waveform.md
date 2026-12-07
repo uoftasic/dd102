@@ -55,8 +55,8 @@ gtkwave results/sweep.vcd views/sweep.gtkw
 |---|---|
 | a line along the top or the bottom | a 1-bit signal, high or low |
 | a box with a number in it, pinching at each change | a multi-bit signal, and the number is its value over that stretch of time |
-| red, usually reading `x` or `xx` | unknown: nothing has driven this signal yet |
-| red and reading `z` | high impedance: nothing is driving it at all. You meet this in [Lab 04](../labs/lab-04-four-adders-in-a-row-overview.md), where a loop bound that is one too small leaves `sum[3]` and `cout` with no driver, and every one of the 512 answers comes back `Z` |
+| red, usually reading `x` or `xx` | unknown: nothing has driven this signal yet, or nothing drives it at all. You meet this in [Lab 04](../labs/lab-04-four-adders-in-a-row-overview.md), where a loop bound that is one too small leaves `sum[3]` and `cout` with no driver, and every one of the 512 answers comes back `X` |
+| red and reading `z` | high impedance: a wire that nothing is driving |
 | a vertical line you can drag | the marker. Every value in the value column is read at the marker's time |
 | the number after a name, e.g. `cin =1` | that signal's value at the marker, which GTKWave shows next to the name but which isn't part of it |
 

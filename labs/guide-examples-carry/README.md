@@ -13,7 +13,7 @@ make
 ```
 
 The package doesn't need a `.designinit`, a PDK, a liberty file or `mod`, so `make` works in a
-bare `hpretl/iic-osic-tools:2026.08` container. It takes a few seconds and ends in five
+bare `hpretl/iic-osic-tools:2026.11` container. It takes a few seconds and ends in five
 `PASS`/`FAIL` verdicts, all five `PASS` on that image.
 
 ## Targets

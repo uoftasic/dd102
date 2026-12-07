@@ -8,7 +8,7 @@ so what you send it is a file of settings for hardware that is already there. Th
 explains most of the surprising numbers in FPGA reports, and it's what this page is about.
 
 Every number on this page came from running `yosys synth_ice40` and `nextpnr-ice40` on the
-workbench image, `hpretl/iic-osic-tools:2026.08`, and you'll run both yourself in
+workbench image, `hpretl/iic-osic-tools:2026.11`, and you'll run both yourself in
 [Lab 05](../labs/lab-05-onto-the-fpga-overview.md).
 
 ## What an `SB_LUT4` is
@@ -107,11 +107,11 @@ To give 11/5280 a sense of scale, Lab 05 also places two other designs on the sa
 
 ```
 PASS  one_gate  one_gate placed 3/5280 logic cells and 3/39 pins
-PASS  big       big placed 4001/5280 logic cells and closes timing at 202.92 MHz
+PASS  big       big placed 4001/5280 logic cells and closes timing at 182.78 MHz
 ```
 
 A single gate takes 3 logic cells, and a design that fills most of the part takes 4,001 and still
-runs at over 200 MHz, so your adder is much nearer the first than the second.
+runs at over 180 MHz, so your adder is much nearer the first than the second.
 
 ## What is in a bitstream
 
@@ -147,7 +147,7 @@ your gates were. It's the fastest way to see the substitution that `synth_ice40`
 cautions apply, both from [The browser tools](../reference/the-three-browser-tabs.md):
 
 - Use it for the picture, never for the count. The Yosys it runs is loaded from a CDN without a
-  pinned version (on 2026-08-25 that was 0.65.176-dev.1145, against your workbench's 0.68), so if
+  pinned version (on 2026-08-25 that was 0.65.176-dev.1145, against your workbench's 0.71), so if
   its numbers disagree with yours, neither of them is broken.
 - The LUTs it draws are generic lookup tables, not iCE40 `SB_LUT4`s specifically.
 

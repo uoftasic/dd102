@@ -56,7 +56,7 @@ Three of its checkboxes correspond to things you already know:
 
 DigitalJS's synthesis worker loads Yosys at run time from
 `https://cdn.jsdelivr.net/npm/@yowasp/yosys/gen/bundle.js`, with no version in the URL, so you get
-whatever is newest. On 2026-08-25 that was 0.65.176-dev.1145, against your workbench's 0.68.
+whatever is newest. On 2026-08-25 that was 0.65.176-dev.1145, against your workbench's 0.71.
 
 > Because the two Yosys versions differ, use DigitalJS for the picture and never for the cell
 > count. No lab in DD102 asks you to compare a DigitalJS cell count with a workbench cell count,
@@ -112,7 +112,7 @@ The simulator dropdown on 2026-08-25:
 | Yosys | 0.37 |
 | GHDL | 5.1.1 |
 
-Your workbench runs Icarus 14.0, Verilator 5.050 and Yosys 0.68. For everything DD102 asks you to
+Your workbench runs Icarus 14.0, Verilator 5.054 and Yosys 0.71. For everything DD102 asks you to
 write, the difference doesn't matter, and [Waveforms](../guide/two-lines-make-the-waveform-appear.md) covers
 the one place where 12.0 says `sorry:` and 14.0 doesn't.
 
@@ -201,7 +201,7 @@ curl -sS -o /dev/null -w "playground %{http_code}\n" https://www.edaplayground.c
 curl -sS -o /dev/null -w "hdlbits %{http_code}\n" https://hdlbits.01xz.net/wiki/Main_Page
 ```
 
-On 2026-08-25, from inside `hpretl/iic-osic-tools:2026.08`:
+On 2026-12-07, from inside `hpretl/iic-osic-tools:2026.11`:
 
 ```
 digitaljs 200

@@ -22,7 +22,7 @@ for the rest.
   ```bash
   . /foss/designs/common/.designinit
   mod dd102
-  yosys -V                 # expect: Yosys 0.68
+  yosys -V                 # expect: Yosys 0.71
   ```
 
   The first two lines are only there to get you to the repo. The tools are already on your
@@ -203,11 +203,11 @@ comment, but the loop bound is the only change that affects the circuit.)
 You should see:
 
 ```
-  a=0 b=0 cin=0   want 0   got Z
-  a=0 b=0 cin=1   want 1   got Z
-  a=0 b=1 cin=0   want 1   got Z
-  a=0 b=1 cin=1   want 2   got Z
-  a=0 b=2 cin=0   want 2   got Z
+  a=0 b=0 cin=0   want 0   got X
+  a=0 b=0 cin=1   want 1   got X
+  a=0 b=1 cin=0   want 1   got X
+  a=0 b=1 cin=1   want 2   got X
+  a=0 b=2 cin=0   want 2   got X
 
   ... and 507 more not shown
 FAIL  512 mismatches out of 512, first at t = 10 ns
@@ -215,7 +215,7 @@ vvp exit status 0   (zero. read the verdict, not the exit code.)
 ```
 
 3. All 512 fail, including `0 + 0 + 0`, which doesn't involve bit 3 at all. Most people write down
-   something between 128 and 384. Why is it every input, and what does the `Z` mean?
+   something between 128 and 384. Why is it every input, and what does the `X` mean?
 
    <details>
    <summary>Answer</summary>
@@ -223,15 +223,16 @@ vvp exit status 0   (zero. read the verdict, not the exit code.)
    "Bit 3 only matters some of the time" answers a different question, "how often does bit 3
    change the result?", which would be the right question if the loop had computed bit 3
    wrongly. In fact the loop didn't compute bit 3 at all. `sum[3]` and `cout` are connected to
-   nothing, because the loop never generated the instance that would drive them, and in Verilog
-   an undriven wire reads as `z`, "nobody is driving this", one of the four values a wire can
-   hold, rather than as `0`. The testbench compares with `!==`, which compares all four values,
-   and `z !== 0` is true. So the top bit of every answer is wrong, which makes every answer
+   nothing, because the loop never generated the instance that would drive them. Both are
+   `logic`, and a `logic` signal that nothing ever writes keeps the value it starts with, `x`
+   ("nobody has said"), one of the four values a signal can hold, rather than `0`. The testbench
+   compares with `!==`, which compares all four values, and `x !== 0` is true. So the top bit of every answer is wrong, which makes every answer
    wrong.
 
    </details>
 
-A `Z` in a result is never an arithmetic bug; it means that nothing drives that wire. You don't
+An `X` in every result isn't an arithmetic bug, which would print wrong numbers; here it means
+that nothing drives a wire. You don't
 have to read the RTL to find out which wire it is, because Yosys's `check` pass will name it.
 `make broken` runs this next:
 
@@ -266,7 +267,7 @@ $14 + 8 + 1 = 23$, which is `1_0111` and needs five bits, and the fifth bit is `
 two wires that nothing drives.
 
 So three tools have described the same one-character bug in three different ways: the simulator
-printed `Z`, the structural check named the wires, and the solver produced an input that fails.
+printed `X`, the structural check named the wires, and the solver produced an input that fails.
 None of them pointed you to line 15 of `broken/ripple4.sv`, which is where the loop bound is.
 
 ## Part 5: `i++` and a block named `bit`
@@ -288,7 +289,7 @@ yosys exit status 0
         9   SB_LUT4
 ```
 
-`errors/ripple4_incr.sv` is your adder with `i++` instead of `i = i + 1`. With Yosys 0.68 and
+`errors/ripple4_incr.sv` is your adder with `i++` instead of `i = i + 1`. With Yosys 0.71 and
 `-sv` it reads, elaborates and synthesizes to the same 9 lookup tables as `src/ripple4.sv`.
 Icarus 14.0 accepts it too. We still use `i = i + 1` in `src/ripple4.sv`, because that form is
 Verilog-2001 and works in every tool that has ever existed, at a cost of six extra characters. Either way, you settled the question by running the
@@ -315,7 +316,7 @@ errors/ripple4_bit.sv:19: syntax error
 errors/ripple4_bit.sv:26: error: Invalid module item.
 errors/ripple4_bit.sv:27: syntax error
 errors/ripple4_bit.sv:30: error: Invalid module item.
-errors/ripple4_bit.sv:7: assert: pform.cc:1575: failed assertion lexical_scope == cur_module
+errors/ripple4_bit.sv:7: assert: pform.cc:1594: failed assertion lexical_scope == cur_module
 Aborted (core dumped)
 ```
 
