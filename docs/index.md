@@ -23,8 +23,8 @@ This course is for students who have finished [IC101](https://uoftasic.com/ic101
 | Time | about 12 h 20 min, self-paced: the sum of the Course path rows below |
 | You leave with | `ripple4.sv`, a 4-bit adder tested on all 512 of its inputs; your rewrite of its `generate for` loop, proved equal to four hand-typed instances; and its 104,090-byte bitstream for a Lattice iCE40 UP5K |
 
-The course is pinned to the workbench image `hpretl/iic-osic-tools:2026.08`, and Lab 01, Part 1
-checks that you are running it: `yosys -V` should print `Yosys 0.68`, and the first line of
+The course is pinned to the workbench image `hpretl/iic-osic-tools:2026.11`, and Lab 01, Part 1
+checks that you are running it: `yosys -V` should print `Yosys 0.71`, and the first line of
 `iverilog -V` should be `Icarus Verilog version 14.0 (devel)`. The browser tools run different
 versions of the same programs, and [Getting started](guide/getting-started.md) says where that
 matters.
@@ -70,7 +70,7 @@ You'll have `ripple4.sv`, a 4-bit ripple-carry adder made of four copies of the 
 transcribed from your drawing. You test it on all 512 of its inputs, rewrite its loop and prove
 that the rewrite changed nothing, and turn it into a 104,090-byte bitstream for a Lattice iCE40
 UP5K. Along the way you measure how long its carry takes to cross the adder on that FPGA
-(26.22 ns), and you find that most of that time is spent in the wiring between cells rather than
+(24.56 ns), and you find that most of that time is spent in the wiring between cells rather than
 in the logic.
 
 DD102 stops at the bitstream, so you won't produce a GDSII, the file a chip is manufactured from,

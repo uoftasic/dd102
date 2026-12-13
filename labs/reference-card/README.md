@@ -45,4 +45,4 @@ takes about 0.3 seconds and ends with `VERDICT PASS  — all 12 cards match the 
 | `src/check_card.py` | the grader, which compares your twelve lines with the reference run |
 | `broken/card.log` | the answer most people predict for card 11, which `make broken` feeds to the grader |
 | `broken/narrow_only.sv` | card 11's mistake alone in a file, for `make lint` |
-| `reference/card.expected` | the twelve lines as printed on `hpretl/iic-osic-tools:2026.08` |
+| `reference/card.expected` | the twelve lines as printed on `hpretl/iic-osic-tools:2026.11` |

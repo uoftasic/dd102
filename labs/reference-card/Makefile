@@ -1,5 +1,5 @@
 # Reference card — every example on docs/reference/the-dd102-subset.md
-# Runs inside hpretl/iic-osic-tools:2026.08 (Icarus Verilog 14.0, Yosys 0.68).
+# Runs inside hpretl/iic-osic-tools:2026.11 (Icarus Verilog 14.0, Yosys 0.71).
 # No environment setup: no .designinit, no mod, no PDK, no liberty file.
 #
 #   make          compile and run all twelve cards, then the verdict table

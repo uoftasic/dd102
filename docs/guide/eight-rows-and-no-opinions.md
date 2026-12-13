@@ -192,7 +192,7 @@ arithmetic:
 | a 32-bit adder | 65 | 36,893,488,147,419,103,232 | about 5.3 million years |
 
 The counts are exact, and the two "instant" rows and the 0.6 s row were measured on
-`hpretl/iic-osic-tools:2026.08`. The last two rows are calculated from the measured rate, so treat
+`hpretl/iic-osic-tools:2026.11`. The last two rows are calculated from the measured rate, so treat
 them as the right order of magnitude rather than a stopwatch reading.
 
 Each vector takes longer as the adder gets wider, because each one drives more wires, and the

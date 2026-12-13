@@ -63,7 +63,7 @@ TEXTS = {
 VERDICT_RE = re.compile(r"^(PASS|FAIL)\s+(\d+) mismatches out of (\d+)", re.M)
 
 DRIFT = """      Yours differs from the reference run. Either a file in this package
-      was edited, or you are not on hpretl/iic-osic-tools:2026.08.
+      was edited, or you are not on hpretl/iic-osic-tools:2026.11.
       Paste this line into Discord: https://discord.gg/hrJnP5UsGz"""
 
 

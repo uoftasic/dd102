@@ -2,7 +2,7 @@
 
 This page collects the reference numbers that each lab's checks compare against, and explains
 what the less obvious failures mean. Every number here comes from a run in the
-`hpretl/iic-osic-tools:2026.08` image. Each lab writeup tells you when you're done; come here when
+`hpretl/iic-osic-tools:2026.11` image. Each lab writeup tells you when you're done; come here when
 you want to check a number or work out what a `FAIL` is telling you.
 
 ## Lab 01: Transcribe your adder
@@ -78,7 +78,7 @@ Each lint command is also given `src/full_adder.sv`, which the table leaves out.
 
 ## Lab 04: Four adders in a row
 
-These numbers come from Icarus Verilog 14.0, Yosys 0.68 and Python 3.12.3:
+These numbers come from Icarus Verilog 14.0, Yosys 0.71 and Python 3.12.3:
 
 | What | Number |
 |---|---|
@@ -101,20 +101,20 @@ These numbers come from Icarus Verilog 14.0, Yosys 0.68 and Python 3.12.3:
 
 ## Lab 05: Onto the FPGA
 
-These numbers come from Yosys 0.68, nextpnr-0.11.1-9-gb17408e2, IceStorm and Python 3.12.3:
+These numbers come from Yosys 0.71, nextpnr-0.11.1-121-g15b77f5f, IceStorm and Python 3.12.3:
 
 | What | Number |
 |---|---|
 | `synth_ice40` on `ripple4` | 9 × `SB_LUT4` (+ 4 `$scopeinfo`) |
 | nextpnr logic cells | 11 / 5280: 9 from your design, plus `$PACKER_GND` and `$PACKER_VCC` |
 | nextpnr I/O | 14 / 39 |
-| longest path | 26.22 ns = 2.98 ns logic + 23.24 ns routing |
-| with `constraints/r4.pcf` | 14.11 ns = 2.95 ns logic + 11.16 ns routing, and nextpnr prints `Placed 14 cells based on constraints` |
+| longest path | 24.56 ns = 2.98 ns logic + 21.58 ns routing |
+| with `constraints/r4.pcf` | 14.07 ns = 2.62 ns logic + 11.45 ns routing, and nextpnr prints `Placed 14 cells based on constraints` |
 | bitstream | 104,090 bytes |
 | your Lab 04 rewrite (`i++`, label `stage`) | the same 104,090 bytes, and `cmp` against the shipped copy's bitstream reports no difference |
 | `one_gate` / `big` bitstreams | 104,090 bytes each, even though one uses 3 logic cells and the other 4001 |
-| bytes that differ, `one_gate` vs `r4` | 201 |
-| `toobig` | needs 685/5280 logic cells and 64/39 pins, and fails with `ERROR: Unable to find a placement location` |
+| bytes that differ, `one_gate` vs `r4` | 205 |
+| `toobig` | needs 657/5280 logic cells and 64/39 pins, and fails with `ERROR: Unable to find a placement location` |
 | the same file on SKY130 | 4 `maj3_1` + 8 `xnor2_1`, 110.1056 µm² |
 | `icetime` step 2 | exit 139, `Segmentation fault (core dumped)` |
 
@@ -122,7 +122,7 @@ These numbers come from Yosys 0.68, nextpnr-0.11.1-9-gb17408e2, IceStorm and Pyt
 |---|---|
 | `nextpnr-ice40: command not found` | You're not inside the workbench container. |
 | `Warning: No PCF file specified` | This is expected in Parts 2 to 5, and it's the only warning the good runs produce. |
-| `No Fmax available` | This is expected, because your adder has no clock. `src/big.sv` in Part 4 does have one, and it reports 202.92 MHz. |
+| `No Fmax available` | This is expected, because your adder has no clock. `src/big.sv` in Part 4 does have one, and it reports 182.78 MHz. |
 | `ERROR: Unable to find a placement location` | This is expected in Part 5 only. Read the utilisation table printed above it. |
 | `Segmentation fault (core dumped)` | This is expected from step 2 of `make icetime` and nowhere else. |
 | `FAIL` on any line of `make check` | Paste the whole line into [Discord](https://discord.gg/hrJnP5UsGz), since it has your number and the reference side by side. |
@@ -132,15 +132,15 @@ of `icetime`'s report (`tail -12`). The twelfth is blank, because the report end
 line, so you see these eleven:
 
 ```
-        pre_io_13_31_0 (PRE_IO) DOUT0 [setup]: 0.187 ns
-    27.424 ns io_pad_13_31_0_din
+        pre_io_16_31_0 (PRE_IO) DOUT0 [setup]: 0.187 ns
+    24.894 ns io_pad_16_31_0_din
 
 Resolvable net names on path:
-     1.105 ns ..  8.946 ns cin$SB_IO_IN
-    10.231 ns .. 16.654 ns cin_SB_LUT4_I1_O[3]
-    17.860 ns .. 20.813 ns cout_SB_LUT4_O_I3[3]
-    22.098 ns .. 27.237 ns cout$SB_IO_OUT
+     1.105 ns ..  7.635 ns cin$SB_IO_IN
+     8.840 ns .. 15.635 ns cin_SB_LUT4_I1_O[3]
+    16.840 ns .. 18.601 ns sum_SB_LUT4_O_3_I3[3]
+    19.807 ns .. 24.707 ns cout$SB_IO_OUT
 
 Total number of logic levels: 4
-Total path delay: 27.42 ns (36.46 MHz)
+Total path delay: 24.89 ns (40.17 MHz)
 ```

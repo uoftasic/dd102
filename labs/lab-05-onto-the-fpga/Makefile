@@ -1,6 +1,6 @@
 # Lab 05 — Onto the FPGA
-# Runs inside hpretl/iic-osic-tools:2026.08
-# (Yosys 0.68, nextpnr-0.11.1-9-gb17408e2, IceStorm, Python 3.12).
+# Runs inside hpretl/iic-osic-tools:2026.11
+# (Yosys 0.71, nextpnr-0.11.1-121-g15b77f5f, IceStorm, Python 3.12).
 #
 #   make            everything below, in order, then the verdict table
 #   make fpga       your adder -> netlist -> placement -> a real bitstream
@@ -16,7 +16,7 @@
 RES   := results
 CHECK := python3 src/check_lab05.py
 DEV   := --up5k --package sg48
-LIB   := /foss/pdks/sky130A/libs.ref/sky130_fd_sc_hd/lib/sky130_fd_sc_hd__tt_025C_1v80.lib
+LIB   := /foss/pdks/sky130A/libs.ref/sky130_fd_sc_hd/lib/sky130_fd_sc_hd__tt_025C_1v80.lib.gz
 CHIPDB := /foss/tools/fpga/share/icebox/chipdb-5k.txt.gz
 
 # Yosys prints its statistics more than once. This keeps only the last block.
@@ -75,7 +75,7 @@ sizes: | $(RES)
 fits: | $(RES)
 	@echo ""
 	@echo "=============================================================="
-	@echo " 3. src/toobig.sv — a 16x16 multiplier. 692 logic cells is fine."
+	@echo " 3. src/toobig.sv — a 16x16 multiplier. 657 logic cells is fine."
 	@echo "=============================================================="
 	yosys -p "read_verilog -sv src/toobig.sv; synth_ice40 -top toobig -json $(RES)/toobig.json" > $(RES)/ys_toobig.log 2>&1
 	@nextpnr-ice40 $(DEV) --json $(RES)/toobig.json --asc $(RES)/toobig.asc --freq 50 > $(RES)/pnr_toobig.log 2>&1; \

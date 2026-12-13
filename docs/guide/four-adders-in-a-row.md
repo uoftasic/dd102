@@ -132,11 +132,8 @@ shows you a counterexample.
 
 `begin : slice` names the block, and the tools use that name to tell the four copies apart: the
 second adder is called `slice[1].fa`. That name appears in error messages, in waveform
-hierarchies and in place-and-route reports. In
-[Lab 05](../labs/lab-05-onto-the-fpga-overview.md), for example, nextpnr's list of placed logic
-cells for your adder includes `slice[0].fa.sum_SB_LUT4_O_LC` through
-`slice[3].fa.sum_SB_LUT4_O_LC`. If you leave out the `: slice`, those names become anonymous, so on
-the day one of the four adders is slow or broken you can't tell which one it was.
+hierarchies and in the netlists Yosys writes. If you leave out the `: slice`, those names become
+anonymous, so on the day one of the four adders is slow or broken you can't tell which one it was.
 
 Don't call the block `bit`, though. `bit` is a SystemVerilog type keyword, so Yosys rejects it as
 a block name and Icarus crashes on it; you'll see both happen in Lab 04, Part 5.

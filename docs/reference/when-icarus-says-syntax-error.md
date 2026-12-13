@@ -45,7 +45,7 @@ to see what it means and where to look.
 | `error: Cannot perform procedural assignment to variable 'y' because it is also continuously assigned` | `y` is driven by both an `assign` and an `always_comb` | Pick one, since each signal gets one driver |
 | `error: Variable 'y' cannot have multiple drivers` | Two drivers write `y` | The same one-driver rule, in different words |
 | `error: Syntax error in continuous assignment` | You put an `if` or another statement inside an `assign` | Use `? :`, or move the whole thing into an `always_comb` |
-| `Invalid module instantiation` / `generate else is missing matching if` | Usually fallout from an earlier error | Scroll up and fix only the first message |
+| `Invalid module item.` / `generate else is missing matching if` | Usually fallout from an earlier error | Scroll up and fix only the first message |
 | Nothing at all, exit 0 | Icarus is satisfied, which isn't the same as the design being correct | See [When Icarus says nothing](#when-icarus-says-nothing) |
 
 ## The messages one at a time
@@ -168,14 +168,16 @@ Here is what you get if you drop the flag and leave every character of the file 
 
 ```
 syntax/06_needs_g2012.sv:7: syntax error
-syntax/06_needs_g2012.sv:7: error: Invalid module instantiation
+syntax/06_needs_g2012.sv:8: error: Invalid module item.
+syntax/06_needs_g2012.sv:9: syntax error
 I give up.
 ```
 
 Line 7 is `always_comb`. Plain `iverilog` defaults to an older Verilog standard in which
-`always_comb` doesn't exist, so the parser reads `always_comb begin` as someone instantiating a
-module of type `always_comb`. That's where "Invalid module instantiation" comes from, an error
-about a construct you didn't write. The output never mentions `-g2012`, `SystemVerilog` or
+`always_comb` doesn't exist, so the parser can't make sense of `always_comb begin`, and then
+can't place the two lines that follow it either: line 8, `y = a ^ b;`, is an "Invalid module
+item", and line 9, `end`, is another syntax error. All three messages are about the lines around
+the problem rather than the problem itself. The output never mentions `-g2012`, `SystemVerilog` or
 `standard`, so it gives you no hint that the missing flag is the problem.
 
 > If a file that should be fine gives `syntax error` on a line containing `always_comb`, `logic`,
@@ -277,8 +279,7 @@ each value has come from:
 | `0` | a file that compiled; see [When Icarus says nothing](#when-icarus-says-nothing) |
 | `1` | one elaboration error, for example two `assign`s driving the same signal: `make errors` reports `Error 1 (ignored)` after `errors/two_drivers.sv` and after `errors/both_ways_at_once.sv` |
 | `2` | a `syntax error` that ended in `I give up.`, or two elaboration errors (the unknown module type and the wrong port name both report two); `make syntax` prints `iverilog -g2012 exit 2` under each of the five |
-| `3` | the missing `-g2012` case above, where `make syntax` prints `iverilog exit 3` |
-| `4` | the Lab 04 command above, with four `Unknown module type` errors |
+| `4` | the Lab 04 command above, with four `Unknown module type` errors, and the missing `-g2012` case above, where `make syntax` prints `iverilog exit 4` |
 | `5` | the `if` inside an `assign`, where one mistake produces five messages: `make errors` reports `Error 5 (ignored)` after `errors/if_inside_assign.sv` |
 
 A bigger number doesn't mean a bigger problem. Five errors from one misplaced `if` is what it

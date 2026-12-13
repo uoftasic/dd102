@@ -1,5 +1,5 @@
 # Guide examples — The carry has to travel
-# Runs inside hpretl/iic-osic-tools:2026.08 (Yosys 0.68, nextpnr-0.11.1-9-gb17408e2).
+# Runs inside hpretl/iic-osic-tools:2026.11 (Yosys 0.71, nextpnr-0.11.1-121-g15b77f5f).
 # Needs no environment setup: no .designinit, no PDK, no liberty file.
 #
 #   make          the width table, then the pin wall, then the verdicts

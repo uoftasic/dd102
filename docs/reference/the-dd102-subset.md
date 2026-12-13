@@ -27,11 +27,11 @@ The run takes about 0.3 seconds, and it doesn't need `.designinit`, `mod`, a PDK
 environment variables. If one of the lines on this page doesn't match what your machine prints,
 `make` tells you which line it is, in the same words this page uses.
 
-The outputs on this page came from Icarus Verilog 14.0 in `hpretl/iic-osic-tools:2026.08`. You
+The outputs on this page came from Icarus Verilog 14.0 in `hpretl/iic-osic-tools:2026.11`. You
 can check your version with `iverilog -V`, and the first line it prints should be:
 
 ```
-Icarus Verilog version 14.0 (devel) (s20260301-391-g64f13540-dirty)
+Icarus Verilog version 14.0 (devel) (s20260301-1280-g587c0339-dirty)
 ```
 
 That is the first of 73 lines, and the rest are the GPL licence text and a list of code
@@ -167,7 +167,7 @@ yosys -p "read_verilog -sv errors/forgot_a_branch.sv; synth -top forgot_a_branch
 
 ```
 ERROR: Latch inferred for signal `\forgot_a_branch.\sum' from always_comb process
-       `\forgot_a_branch.$proc$errors/forgot_a_branch.sv:10$1'.
+       `\forgot_a_branch.$errors/forgot_a_branch.sv:10$proc$1'.
 ```
 
 Yosys exits with code 1. A circuit that doesn't say what `sum` is when `cin` is 0 has to remember
@@ -220,14 +220,14 @@ four ordinary instances. The four `$scopeinfo` cells are bookkeeping, not hardwa
 
 Two things are worth knowing about the label after `begin :`:
 
-- `begin : slice` names the copies `slice[0]`, `slice[1]` and so on. Yosys, nextpnr and the
-  waveform viewer all use those names.
+- `begin : slice` names the copies `slice[0]`, `slice[1]` and so on. Yosys and the waveform
+  viewer use those names.
 - Don't call it `bit`, because `bit` is a type keyword. Yosys reports
   `syntax error, unexpected TOK_LOGIC, expecting TOK_ID`, and Icarus does something worse: it
   crashes:
 
   ```
-  errors/ripple4_bit.sv:7: assert: pform.cc:1575: failed assertion lexical_scope == cur_module
+  errors/ripple4_bit.sv:7: assert: pform.cc:1594: failed assertion lexical_scope == cur_module
   Aborted (core dumped)
   ```
 

@@ -26,7 +26,7 @@ Time: about 2 hours. The Going further steps at the end are optional and aren't 
 
 If you haven't set up the workbench, do
 [IC101 Lab 03](https://uoftasic.com/ic101/labs/lab-03-launch-the-workbench-overview.html) first.
-DD102 uses the same image, `hpretl/iic-osic-tools:2026.08`, and installs nothing new.
+DD102 uses the same image, `hpretl/iic-osic-tools:2026.11`, and installs nothing new.
 
 1. Start the desktop from your `workspace` clone (`./scripts/start_vnc.sh`, or
    `scripts\start_vnc.bat` on Windows), open <http://localhost/> and open a terminal on the
@@ -55,9 +55,9 @@ DD102 uses the same image, `hpretl/iic-osic-tools:2026.08`, and installs nothing
    iverilog -V
    ```
 
-   You should see `Yosys 0.68 (git sha1 38e001a6f, Release, GNU /usr/bin/c++ 13.3.0)` from the
+   You should see `Yosys 0.71 (git sha1 b4c586fd3, Release, GNU /usr/bin/c++ 13.3.0)` from the
    first. The second prints 73 lines and exits with status 0; the first line is
-   `Icarus Verilog version 14.0 (devel) (s20260301-391-g64f13540-dirty)`, and the rest are the
+   `Icarus Verilog version 14.0 (devel) (s20260301-1280-g587c0339-dirty)`, and the rest are the
    GPL and a list of code generators. Any other version means you're running a different image,
    and the numbers on these pages may not match yours. The reason for not piping is that
    `iverilog -V | head -2` closes the pipe while Icarus is still asking its sub-programs for their
@@ -66,9 +66,9 @@ DD102 uses the same image, `hpretl/iic-osic-tools:2026.08`, and installs nothing
    changes from run to run. Those lines don't mean your install is broken; [Icarus error
    messages](../reference/when-icarus-says-syntax-error.md) has more on pipes.
 
-   Three more versions appear in later output: `Verilator 5.050 2026-07-01 rev v5.050`
+   Three more versions appear in later output: `Verilator 5.054 2026-11-01 rev v5.054`
    (`verilator --version`),
-   `"nextpnr-ice40" -- Next Generation Place and Route (Version nextpnr-0.11.1-9-gb17408e2)`
+   `"nextpnr-ice40" -- Next Generation Place and Route (Version nextpnr-0.11.1-121-g15b77f5f)`
    (`nextpnr-ice40 --version`) and `surfer 0.7.0 (git: v0.7.0)` (`surfer --version`).
 4. Run `ls labs/`. You should see nine folders: `guide-examples`, `guide-examples-carry`,
    `guide-examples-proving-it`, the five `lab-0N-...` packages and `reference-card`.
@@ -191,8 +191,8 @@ You should see the default lint pass the stub:
 ==============================================================
  verilator --lint-only src/full_adder.sv        (the default)
 ==============================================================
-- V e r i l a t i o n   R e p o r t: Verilator 5.050 2026-07-01 rev v5.050
-- Verilator: Built from 0.031 MB sources in 2 modules, into 0.002 MB in 3 C++ files needing 0.000 MB
+- V e r i l a t i o n   R e p o r t: Verilator 5.054 2026-11-01 rev v5.054
+- Verilator: Built from 0.031 MB sources in 3 modules, into 0.012 MB in 3 C++ files needing 0.000 MB
 exit status 0
 ```
 
@@ -275,12 +275,12 @@ each message.
 
   ```
   src/full_adder.sv:21: syntax error
-  src/full_adder.sv:21: error: Invalid module instantiation
+  src/full_adder.sv:21: error: Invalid module item.
   ```
 
-  Without the keyword, `ha1_sum = a ^ b;` isn't an assignment, and Icarus guesses you were
-  instantiating a module called `ha1_sum`. So "Invalid module instantiation" on a line with an
-  `=` in it means you've left out an `assign`.
+  Without the keyword, `ha1_sum = a ^ b;` isn't an assignment, and nothing else that can stand
+  on its own inside a module looks like it either. So "Invalid module item." on a line with an
+  `=` in it usually means you've left out an `assign`.
 
 - The semicolon left off the first `assign` line:
 
@@ -338,7 +338,7 @@ The lamps should match the truth table on your paper on all eight rows, the same
 
 > As [Getting started](../guide/getting-started.md#digitaljs-online) says, use DigitalJS for the
 > picture and never for the cell count. Its Yosys comes from a feed with no pinned version, so it
-> isn't the 0.68 on your workbench, and no lab in this course asks you to compare a browser cell
+> isn't the 0.71 on your workbench, and no lab in this course asks you to compare a browser cell
 > count with a workbench one.
 
 ## Part 6: Run files that fail on purpose

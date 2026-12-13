@@ -34,7 +34,7 @@ broken shell profile won't stop a lab from running.
 
 DD102 needs one Docker image and a browser. You already set up the image in
 [IC101](https://uoftasic.com/ic101/), along with Docker itself, the `workspace` repo and the noVNC
-desktop. The course is pinned to `hpretl/iic-osic-tools:2026.08`, which comes with Yosys 0.68,
+desktop. The course is pinned to `hpretl/iic-osic-tools:2026.11`, which comes with Yosys 0.71,
 Icarus Verilog 14.0, Verilator, nextpnr, IceStorm, GTKWave and Surfer, and every printed result
 in the course came from that image. If a step fails, the fix is almost always back in IC101.
 
@@ -85,7 +85,7 @@ Two things to know before your first run:
   [Waveforms](../guide/two-lines-make-the-waveform-appear.md) covers this.
 
 EDA Playground's Icarus is 12.0, against 14.0 in your workbench, and its Yosys is 0.37 against
-your 0.68. That makes no difference for anything DD102 asks you to write, and where it could
+your 0.71. That makes no difference for anything DD102 asks you to write, and where it could
 matter, the lab says so.
 
 #### EDA Playground account
